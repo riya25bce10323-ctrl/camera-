@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cute Camera 📸</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #ffd6e8, #e0c3fc);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: white;
+    padding: 25px;
+    border-radius: 30px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 360px;
+    position: relative;
+}
+
+h1 {
+    color: #ff6fae;
+    margin-bottom: 5px;
+}
+
+p {
+    color: #777;
+    font-size: 14px;
+}
+
+.camera-box {
+    position: relative;
+}
+
+video, canvas {
+    width: 100%;
+    border-radius: 25px;
+    margin-top: 15px;
+    border: 4px solid #ffd6e8;
+    transform: scaleX(-1); /* mirror selfie */
+}
+
+.sticker {
+    position: absolute;
+    font-size: 40px;
+}
+
+.sticker.bear { top: 10px; left: 10px; }
+.sticker.heart { top: 10px; right: 10px; }
+.sticker.star { bottom: 10px; left: 10px; }
+.sticker.flower { bottom: 10px; right: 10px; }
+
+button {
+    margin-top: 15px;
+    background: #ff6fae;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 5px 15px rgba(255,111,174,0.4);
+}
+
+button:hover {
+    background: #ff4f9a;
+    transform: scale(1.08);
+}
+
+.filters {
+    margin-top: 10px;
+}
+
+.filters button {
+    background: #e0c3fc;
+    color: #333;
+    font-size: 14px;
+    padding: 6px 12px;
+    margin: 5px;
+}
+
+.flash {
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    border-radius: 30px;
+    pointer-events: none;
+}
+
+.flash.active {
+    animation: flash 0.4s;
+}
+
+@keyframes flash {
+    0% { opacity: 0; }
+    50% { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+
+.footer {
+    margin-top: 10px;
+    color: #ff6fae;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="flash" id="flash"></div>
+
+    <h1>Smile Please 📸</h1>
+    <p>Click a cute memory 💕</p>
+
+    <div class="camera-box">
+        <video id="video" autoplay></video>
+
+        <!-- chibi stickers -->
+        <div class="sticker bear">🐻</div>
+        <div class="sticker heart">💖</div>
+        <div class="sticker star">✨</div>
+        <div class="sticker flower">🌸</div>
+    </div>
+
+    <button onclick="capture()">✨ Capture ✨</button>
+
+    <div class="filters">
+        <button onclick="setFilter('none')">Normal</button>
+        <button onclick="setFilter('grayscale(100%)')">🖤</button>
+        <button onclick="setFilter('sepia(80%)')">🌼</button>
+        <button onclick="setFilter('brightness(120%)')">🌟</button>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <div class="footer">♡ made with love ♡</div>
+</div>
+
+<!-- shutter sound -->
+<audio id="shutter">
+    <source src="https://www.soundjay.com/camera/sounds/camera-shutter-click-01.mp3">
+</audio>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const shutter = document.getElementById("shutter");
+const flash = document.getElementById("flash");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+})
+.catch(() => alert("Camera access denied 😢"));
+
+function setFilter(filter) {
+    video.style.filter = filter;
+}
+
+function capture() {
+    shutter.play();
+
+    flash.classList.add("active");
+    setTimeout(() => flash.classList.remove("active"), 400);
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext("2d");
+    ctx.filter = video.style.filter;
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0);
+
+    // auto download
+    const link = document.createElement("a");
+    link.download = "cute_photo.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}
+</script>
+
+</body>
+</html>
